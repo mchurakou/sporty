@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: tracker-service
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: localhost:9092
+
+score:
+  api:
+    base-url: http://localhost:8081
+    connect-timeout: 2s
+    read-timeout: 3s
+  poll:
+    interval: 10s
+  tracker:
+    # Shared, sharded ownership group: Kafka splits event-status partitions
+    # across tracker instances.
+    group-id: score-tracker
+  view:
+    # Unique per instance so every node reads ALL score-updates partitions and
+    # holds the full read-model view.
+    group-id: score-view-${random.uuid}
+
+kafka:
+  topic:
+    # ---- Compacted state topic: latest live/not-live record per event (key = eventId) ----
+    event-status: event-status
+    event-status-partitions: 4
+    # How long tombstones (NOT_LIVE) and superseded LIVE records survive AFTER
+    # compaction before physical deletion. 24h lets a briefly-offline consumer
+    # still observe the delete and drop the key from its local state.
+    event-status-delete-retention-ms: 86400000      # 24 hours
+
+    # ---- Score stream topic: full score history (key = eventId) ----
+    score-updates: score-updates
+    score-updates-partitions: 4
+    # Delete score records older than 7 days (time-based retention only, no size cap).
+    score-updates-retention-ms: 604800000           # 7 days
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.mikalai.tracker: INFO
+    org.apache.kafka: WARN
+    org.apache.kafka.clients.NetworkClient: ERROR

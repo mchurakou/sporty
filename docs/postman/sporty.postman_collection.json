@@ -1,0 +1,52 @@
+{
+  "info": {
+    "name": "Sporty — Live Score Tracker",
+    "description": "Manual verification requests. Tracker requests go through nginx at http://localhost:8080; the mock score-service is exposed directly on http://localhost:8081.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "trackerBaseUrl", "value": "http://localhost:8080" },
+    { "key": "scoreApiBaseUrl", "value": "http://localhost:8081" },
+    { "key": "eventId", "value": "1234" }
+  ],
+  "item": [
+    {
+      "name": "Mark event LIVE",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{trackerBaseUrl}}/events/status", "host": ["{{trackerBaseUrl}}"], "path": ["events", "status"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"status\": \"LIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Mark event NOT_LIVE",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{trackerBaseUrl}}/events/status", "host": ["{{trackerBaseUrl}}"], "path": ["events", "status"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"status\": \"NOT_LIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Aggregated scores (read model)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{trackerBaseUrl}}/scores", "host": ["{{trackerBaseUrl}}"], "path": ["scores"] }
+      }
+    },
+    {
+      "name": "score-service — current score (advances each call)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{scoreApiBaseUrl}}/score/{{eventId}}", "host": ["{{scoreApiBaseUrl}}"], "path": ["score", "{{eventId}}"] }
+      }
+    }
+  ]
+}
